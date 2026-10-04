@@ -10,6 +10,8 @@ interface InviterRow {
 
 interface SponsorRow {
   id_interno: string;
+  id_empresa: string;
+  nombre: string;
   nivel: number;
   posicion: number;
 }
@@ -60,18 +62,12 @@ export async function calculateSponsor(
   if (!data || (Array.isArray(data) && data.length === 0)) return null;
 
   const result = (Array.isArray(data) ? data[0] : data) as SponsorRow;
-  if (!result?.id_interno) return null;
-
-  const { data: sponsorData } = await supabase
-    .from('asociados')
-    .select('id_empresa, nombre')
-    .eq('id_interno', result.id_interno)
-    .maybeSingle();
+  if (!result?.id_interno || !result?.id_empresa) return null;
 
   return {
     sponsorInternalId: result.id_interno,
-    sponsorId: sponsorData?.id_empresa ?? '',
-    sponsorName: sponsorData?.nombre ?? '',
+    sponsorId: result.id_empresa,
+    sponsorName: result.nombre,
     nivel: result.nivel,
     posicion: result.posicion,
   };
