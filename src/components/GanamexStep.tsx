@@ -69,24 +69,30 @@ export function GanamexStep({
     setIsActivating(true);
     setActivateError('');
 
-    const result = await saveAssociate({
-      associateId,
-      associateName,
-      inviterInternalId: inviter.internalId,
-      sponsorInternalId: sponsor.sponsorInternalId,
-      nivel: sponsor.nivel,
-      posicion: sponsor.posicion,
-    });
+    try {
+      const result = await saveAssociate({
+        associateId,
+        associateName,
+        inviterInternalId: inviter.internalId,
+        sponsorInternalId: sponsor.sponsorInternalId,
+        nivel: sponsor.nivel,
+        posicion: sponsor.posicion,
+      });
 
-    if (!result.success) {
-      setActivateError(result.error || 'Error al guardar el registro');
+      if (!result.success) {
+        setActivateError(result.error || 'Error al guardar el registro');
+        setIsActivating(false);
+        return;
+      }
+
+      setStatus('active');
       setIsActivating(false);
-      return;
+      setTimeout(() => onComplete(associateId.trim()), 800);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Error inesperado al guardar el registro';
+      setActivateError(message);
+      setIsActivating(false);
     }
-
-    setStatus('active');
-    setIsActivating(false);
-    setTimeout(() => onComplete(associateId.trim()), 800);
   };
 
   return (
